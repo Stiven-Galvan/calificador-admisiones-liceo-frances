@@ -4,7 +4,7 @@ Aplicación para registrar aspirantes, calificar pruebas de primero a once y gen
 
 ## Acceso
 
-La aplicación usa Supabase Auth. Solo la cuenta institucional autorizada en `admission_staff` puede consultar y guardar datos. No hay registro abierto en la interfaz; la contraseña nunca se incluye en el repositorio. Es necesario confirmar el correo antes del primer ingreso.
+La aplicación usa Supabase Auth. Solo las dos cuentas autorizadas en `admission_staff` pueden consultar y guardar datos. No hay registro abierto en la interfaz; la contraseña nunca se incluye en el repositorio. Es necesario confirmar el correo antes del primer ingreso.
 
 Los datos de estudiantes e informes se guardan en Supabase con políticas RLS; este repositorio no contiene una exportación de esos registros. El código, las claves de respuesta y los cuadernillos de prueba son públicos.
 

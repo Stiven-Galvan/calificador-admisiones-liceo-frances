@@ -2,8 +2,8 @@
 
 Proyecto: `beqgenuqbusemrqoipfg` (calificaciones admision).
 
-- `admission_staff`: solo `c.academica@liceofrancesjeanduplessis.com` tiene acceso activo. El formulario permite iniciar sesión y no ofrece registro. Los demás correos no tienen permisos sobre estudiantes, evaluaciones ni borradores.
-- La creación de perfiles desde el cliente está deshabilitada. La cuenta institucional debe confirmar su correo mediante el mensaje de Supabase antes del primer ingreso. La contraseña no se incluye en el código.
+- `admission_staff`: `c.academica@liceofrancesjeanduplessis.com` y `galvansitiven64@gmail.com` tienen acceso activo. El formulario permite iniciar sesión y no ofrece registro. Los demás correos no tienen permisos sobre estudiantes, evaluaciones ni borradores.
+- La creación de perfiles desde el cliente está deshabilitada. Cada cuenta debe confirmar su correo mediante el mensaje de Supabase antes del primer ingreso. La contraseña no se incluye en el código.
 - `admission_students`: datos del aspirante, acudiente, WhatsApp y colegio de procedencia. Compartidos entre el personal activo.
 - `admission_evaluations`: respuestas, resultado y copia del informe. Las valoraciones cualitativas de preescolar no inventan un porcentaje.
 - `admission_drafts`: borrador privado por usuario para selección múltiple. Se recupera desde el calificador al iniciar sesión, con internet.
