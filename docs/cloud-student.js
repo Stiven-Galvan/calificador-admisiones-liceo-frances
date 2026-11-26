@@ -1,0 +1,2 @@
+import{validateRegistration}from'./registration-data.js';
+export function validateCloudStudent(input){const result=validateRegistration(input);if(result.error)return result;const school=typeof input.previous_school==='string'?input.previous_school.trim().replace(/\s+/g,' '):'';if(!school||school.length>200||/[\u0000-\u001f\u007f]/.test(school))return{error:'Escribe el colegio de procedencia (máximo 200 caracteres).'};return{value:{...result.value,previous_school:school}};}
