@@ -16,7 +16,8 @@
 .report-institution{border-bottom:1px solid #ccd3da;padding:0 0 12px;margin:0 0 20px;color:#263944}
 .report-institution strong{display:block;font-size:18px;line-height:1.4}
 .report-institution span{display:block;font-size:13px;margin-top:3px;color:#56656d}
-.report-footer{display:none}
+.report-footer{display:none!important}
+.report-endnote{border-top:1px solid #ccd3da;margin:24px 0 0;padding:10px 0 0;color:#56656d;font-size:12px;line-height:1.4}
 @media print{
  @page{size:letter;margin:18mm 16mm 22mm}
  html,body,main,.workspace{background:white!important}
@@ -24,6 +25,15 @@
  .report-institution{display:block!important;border-bottom:1px solid #aaa;margin-bottom:14pt;padding-bottom:8pt;break-inside:avoid;break-after:avoid}
  .report-institution strong{font-size:12pt}
  .report-institution span{font-size:9pt}
- .report-footer{display:block!important;position:fixed;left:0;right:0;bottom:-14mm;height:9mm;border-top:1px solid #aaa;padding-top:3mm;font-size:8pt;line-height:1.3;color:#555;background:white;text-align:center}
+ .report-footer{display:none!important}
+ .report-endnote{display:block;position:static!important;clear:both;border-top:1px solid #aaa;margin:16pt 0 0;padding:8pt 0 0;font-size:8pt;line-height:1.4;color:#555;break-inside:avoid;page-break-inside:avoid}
+ .report-hero{display:block!important;break-inside:avoid!important;page-break-inside:avoid!important}
+ .report-hero .score{margin-top:9pt;font-size:30pt}
+ .report-hero .score-caption{text-align:left}
+ .title-row{display:block;break-inside:avoid;page-break-inside:avoid}
+ .report-card{break-inside:auto;page-break-inside:auto}
+ .area-result,.facts{break-inside:avoid;page-break-inside:avoid}
+ h2,h3,h4{break-after:avoid;page-break-after:avoid}
+ p,li{orphans:3;widows:3}
  main{padding:0!important}h1{font-size:20pt}h2{font-size:14pt}
 }
