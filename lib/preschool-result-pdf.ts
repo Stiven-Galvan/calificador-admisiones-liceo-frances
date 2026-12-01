@@ -2,7 +2,6 @@ import { buildAssessmentReport, describePlacement } from '../public/calificador/
 import { PDFDocument, rgb } from 'pdf-lib';
 import fontkit from '@pdf-lib/fontkit';
 import { REPORT_FONT_REGULAR, REPORT_FONT_BOLD } from './report-fonts';
-import { LETTERHEAD_PNG_BASE64 } from './institution-letterhead';
 export type PreschoolRecord={id:number;student:string;level:string;decision:string;created_at:string;teacher?:string;period?:string;observations?:string;assessment?:string;placement?:string};
 const levels:Record<string,string>={prekinder:'Prekínder',kinder:'Kínder',transicion:'Transición'};
 const decisions:Record<string,string>={aprobado:'Aceptado',compromiso:'Aceptado con compromiso',negado:'No aceptado',pendiente:'Concepto institucional pendiente'};
@@ -15,9 +14,8 @@ export async function createPreschoolResultPdf(record:PreschoolRecord){
  const pdf=await PDFDocument.create();pdf.registerFontkit(fontkit);
  const decode=(value:string)=>Uint8Array.from(atob(value),c=>c.charCodeAt(0));
  const font=await pdf.embedFont(decode(REPORT_FONT_REGULAR),{subset:true}),bold=await pdf.embedFont(decode(REPORT_FONT_BOLD),{subset:true});
- const letterhead=await pdf.embedPng(Uint8Array.from(atob(LETTERHEAD_PNG_BASE64),c=>c.charCodeAt(0)));
  const ink=rgb(.12,.16,.18),green=rgb(.07,.25,.22),muted=rgb(.36,.4,.42),line=rgb(.8,.84,.83);
- const left=50,width=512,bottom=151,top=665;
+ const left=50,width=512,bottom=78,top=700;
  let page!:ReturnType<typeof pdf.addPage>,y=top;
  pdf.setTitle('Informe de resultado prueba de admisión '+preschoolReference(record));pdf.setAuthor('Liceo Francés Jean Du Plessis');
  // Separate text objects and explicit line wrapping avoid justified/expanded text and clipped rows.
@@ -38,8 +36,10 @@ export async function createPreschoolResultPdf(record:PreschoolRecord){
   return lines;
  }
  function newPage(continuation=false){
-  page=pdf.addPage([612,792]);page.drawImage(letterhead,{x:0,y:0,width:612,height:792});y=top;
-  if(continuation){draw('INFORME DE ADMISIÓN · '+levels[record.level]+' · Continuación',left,y,10,true,green);y-=17;draw(record.student,left,y,10);y-=25;}
+  page=pdf.addPage([612,792]);y=top;
+  draw('Liceo Francés Jean Du Plessis',left,747,12,true,green);draw('Proceso de admisión',left,732,9,false,muted);
+  page.drawLine({start:{x:left,y:720},end:{x:left+width,y:720},color:line,thickness:.6});
+  if(continuation){draw('INFORME DE ADMISIÓN · '+levels[record.level]+' · Continuación',left,y,10,true,green);y-=17;for(const row of wrap(record.student,width,10)){draw(row,left,y,10);y-=14;}y-=11;}
  }
  function ensure(height:number){if(y-height<bottom)newPage(true);}
  function paragraph(value:string,size=10,heavy=false){for(const row of wrap(value,width,size,heavy)){ensure(15);draw(row,left,y,size,heavy);y-=size*1.4;}y-=7;}
@@ -95,6 +95,6 @@ export async function createPreschoolResultPdf(record:PreschoolRecord){
  const placement=describePlacement(record.level,JSON.parse(record.placement||'{}'));
  if(placement){heading('Recomendación del grado de ingreso');paragraph(placement.text);if(placement.reason)paragraph(placement.reason);}
  const pages=pdf.getPages();
- pages.forEach((current,i)=>{page=current;page.drawLine({start:{x:left,y:141},end:{x:left+width,y:141},color:line,thickness:.5});draw(preschoolReference(record),left,129,8,false,muted);draw(`Página ${i+1} de ${pages.length}`,485,129,8,false,muted);});
+ pages.forEach((current,i)=>{page=current;page.drawLine({start:{x:left,y:63},end:{x:left+width,y:63},color:line,thickness:.5});draw('Liceo Francés Jean Du Plessis - Informe de admisión',left,48,8,false,muted);draw(preschoolReference(record),left,35,8,false,muted);const label=`Página ${i+1} de ${pages.length}`;draw(label,left+width-font.widthOfTextAtSize(label,8),35,8,false,muted);});
  return pdf.save();
 }
