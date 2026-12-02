@@ -53,7 +53,7 @@ async function register(decision,retry=false){
   const body=await response.json();if(!response.ok)throw new Error(body.error||'No fue posible registrar la valoración.');
   if(!body.record?.id)throw new Error('No se recibió la confirmación del registro. Vuelve a intentarlo.');
   currentRecord=body.record;const report=body.analysis||buildAssessmentReport(snapshot.level,snapshot.assessment.ratings,snapshot.observations.general,snapshot.decision);
-  snapshot=null;$('registration-error').textContent='';renderReport(currentRecord,report);$('generated-report').hidden=false;$('generated-report').focus({preventScroll:true});$('generated-report').scrollIntoView({behavior:'smooth',block:'start'});
+  snapshot=null;$('registration-error').textContent='';renderReport(currentRecord,report);$('generated-report').hidden=false;$('generated-report').focus({preventScroll:true});$('generated-report').scrollIntoView({behavior:'smooth',block:'start'});if(currentRecord.decision==='pendiente'){$('verdict-status').textContent='';$('verdict-dialog').showModal();}
  }catch(error){
   $('registration-error').textContent=error.message||'No pudimos confirmar el registro.';
   if(confirmedRejection){snapshot=null;lockFields(false);}else{$('registration-error').textContent+=' Reintenta el mismo registro para confirmarlo sin duplicarlo.';$('retry-registration').hidden=false;}
@@ -88,7 +88,7 @@ async function confirmConcept(decision){
  try{
   const response=await fetch(`/api/preescolar/${currentRecord.id}/concepto`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({decision})});
   const body=await response.json();if(!response.ok)throw Error(body.error||'No fue posible confirmar el concepto.');
-  currentRecord=body.record;renderReport(currentRecord,body.analysis);$('generated-report').focus({preventScroll:true});
+  currentRecord=body.record;renderReport(currentRecord,body.analysis);$('generated-report').focus({preventScroll:true});return true;
  }catch(error){if($('concept-status'))$('concept-status').textContent=error.message;buttons.forEach(button=>button.disabled=false);}
  finally{busy=false;}
 }
@@ -103,3 +103,11 @@ function newEvaluation(){window.dispatchEvent(new CustomEvent('admission-prescho
  currentRecord=null;snapshot=null;lockFields(false);ratings={};for(const key of Object.keys(drafts))delete drafts[key];$('registration-name').value='';$('placement-kind').value='';$('placement-target').value='';syncPlacementFields();$('registration-error').textContent='';$('retry-registration').hidden=true;$('generated-report').hidden=true;$('generated-report').innerHTML='';renderAssessment();$('registration-name').focus();$('guided-form').scrollIntoView({behavior:'smooth',block:'start'});
 }
 syncPlacementFields();renderAssessment();
+
+const verdictButtons=['verdict-accept','verdict-commitment','verdict-deny'];
+for(const [id,decision] of [['verdict-accept','aprobado'],['verdict-commitment','compromiso'],['verdict-deny','negado']])$(id).onclick=async()=>{
+ if(busy)return;verdictButtons.forEach(key=>$(key).disabled=true);$('verdict-status').textContent='Guardando el veredicto…';
+ try{if(await confirmConcept(decision)){$('verdict-dialog').close();$('verdict-status').textContent='';}else $('verdict-status').textContent=$('concept-status')?.textContent||'No se pudo guardar. Intenta de nuevo.';}
+ finally{verdictButtons.forEach(key=>$(key).disabled=false);}
+};
+$('verdict-review').onclick=()=>$('verdict-dialog').close();
