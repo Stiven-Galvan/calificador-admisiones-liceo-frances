@@ -12,9 +12,9 @@ test('preescolar permite elegir el veredicto al terminar y conserva el checklist
   const source=(await readFile('docs/preescolar.js','utf8')).replace(/^import .*;\n/gm,'');vm.runInContext(source,context);
   get('registration-name').value='Estudiante de prueba';get('registration-date').value='2026-11-24';get('registration-teacher').value='Docente';
   vm.runInContext("ratings=Object.fromEntries(ASSESSMENTS.prekinder.map(item=>[item.id,'apoyo']))",context);
-  await vm.runInContext("register('pendiente')",context);assert.equal(get('verdict-dialog').open,true);
+  await vm.runInContext("register('pendiente')",context);assert.equal(get('verdict-dialog').open,true);assert.equal(get('verdict-student').textContent,'Estudiante: Estudiante de prueba');assert.match(get('generated-report').innerHTML,/Estudiante: Estudiante de prueba/);
   const before=vm.runInContext('currentRecord.assessment',context);
-  await get(button).onclick();assert.equal(get('verdict-dialog').open,false);assert.equal(vm.runInContext('currentRecord.decision',context),decision);assert.equal(vm.runInContext('currentRecord.assessment',context),before);
+  await get(button).onclick();assert.equal(get('verdict-dialog').open,false);assert.equal(vm.runInContext('currentRecord.decision',context),decision);assert.equal(vm.runInContext('currentRecord.assessment',context),before);assert.match(get('generated-report').innerHTML,/Estudiante: Estudiante de prueba/);
   assert.equal(events.at(-1).detail.record.decision,decision);assert(events.at(-1).detail.report.needs.length>0);
  }
 });
