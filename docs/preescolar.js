@@ -97,7 +97,7 @@ async function confirmConcept(decision){
 async function downloadPdf(){
  if(!currentRecord)return;const button=$('download-result-pdf');button.disabled=true;$('pdf-download-status').textContent='Preparando PDF…';
  try{const response=await pagesPdf(currentRecord);if(!response.ok){let message='No fue posible descargar el PDF. Intenta nuevamente.';try{message=(await response.json()).error||message;}catch{}throw new Error(message);}if(!(response.headers.get('content-type')||'').includes('application/pdf'))throw new Error('No se recibió un PDF válido. Inicia sesión e intenta de nuevo.');
-  const url=URL.createObjectURL(await response.blob()),link=document.createElement('a');link.href=url;link.download=`Informe_${reference(currentRecord)}.pdf`;document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);$('pdf-download-status').textContent='PDF listo. Revisa las descargas de tu navegador.';
+  const url=URL.createObjectURL(await response.blob()),link=document.createElement('a');link.href=url;link.download=`Informe_${currentRecord.student.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9]+/g,'_').replace(/^_+|_+$/g,'').slice(0,100)||'Estudiante'}.pdf`;document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);$('pdf-download-status').textContent='PDF listo. Revisa las descargas de tu navegador.';
  }catch(error){$('pdf-download-status').textContent=error.message;}finally{button.disabled=false;}
 }
 function newEvaluation(){window.dispatchEvent(new CustomEvent('admission-preschool-new'));
