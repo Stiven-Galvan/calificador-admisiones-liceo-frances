@@ -40,8 +40,7 @@ export async function confirmPreschoolConcept(db:any,id:number,decision:string,u
  if(!['aprobado','compromiso','negado'].includes(decision))return {status:400,body:{error:'Selecciona un concepto de admisión válido.'}};
  const record=await db.prepare('SELECT * FROM preschool_admissions WHERE id = ? AND created_by = ?').bind(id,userId).first();
  if(!record)return {status:404,body:{error:'No se encontró el informe.'}};
- if(record.decision!=='pendiente'&&record.decision!==decision)return {status:409,body:{error:'Este informe ya tiene un concepto final confirmado.'}};
- await db.prepare("UPDATE preschool_admissions SET decision = ? WHERE id = ? AND created_by = ? AND decision = 'pendiente'").bind(decision,id,userId).run();
+ await db.prepare("UPDATE preschool_admissions SET decision = ? WHERE id = ? AND created_by = ? AND decision = ?").bind(decision,id,userId,record.decision).run();
  const saved=await db.prepare('SELECT * FROM preschool_admissions WHERE id = ? AND created_by = ?').bind(id,userId).first();
  if(saved.decision!==decision)return {status:409,body:{error:'Otro concepto ya fue confirmado para este informe. Recarga para revisarlo.'}};
  const {created_by,...safeRecord}=saved;const assessment=JSON.parse(saved.assessment||'{}'),observations=JSON.parse(saved.observations||'{}');

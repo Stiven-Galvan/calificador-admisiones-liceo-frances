@@ -16,8 +16,8 @@ function renderAssessment(){
 }
 $('assessment-areas').addEventListener('change',event=>{const field=event.target.closest('[data-skill]');if(!field||locked)return;ratings[field.dataset.skill]=event.target.value;field.classList.remove('missing-skill');$('registration-error').textContent='';progress();});
 $('preschool-level').addEventListener('change',()=>{
- drafts[currentLevel]={ratings:{...ratings},general:$('general-observations').value,placement:placementInput()};currentLevel=$('preschool-level').value;
- ratings={...(drafts[currentLevel]?.ratings||{})};$('general-observations').value=drafts[currentLevel]?.general||'';const savedPlacement=drafts[currentLevel]?.placement;$('placement-kind').value=savedPlacement?.kind||'';$('placement-target').value=savedPlacement?.target||'';syncPlacementFields();renderAssessment();$('registration-error').textContent='';
+ drafts[currentLevel]={ratings:{...ratings},placement:placementInput()};currentLevel=$('preschool-level').value;
+ ratings={...(drafts[currentLevel]?.ratings||{})};const savedPlacement=drafts[currentLevel]?.placement;$('placement-kind').value=savedPlacement?.kind||'';$('placement-target').value=savedPlacement?.target||'';syncPlacementFields();renderAssessment();$('registration-error').textContent='';
 });
 function placementInput(){return $('placement-kind').value?{kind:$('placement-kind').value,target:$('placement-target').value}:undefined;}
 function syncPlacementFields(){
@@ -44,7 +44,7 @@ function validate(){
 }
 async function register(decision,retry=false){
  if(busy||(!retry&&locked))return;
- if(!retry){if(!validate())return;snapshot={requestId:uuid(),student:$('registration-name').value.trim().replace(/\s+/g,' '),teacher:$('registration-teacher').value.trim(),period:$('registration-period').value.trim(),level:currentLevel,decision,observations:{general:$('general-observations').value.trim()},assessment:{version:1,ratings:{...ratings}},...(placementInput()?{placement:normalizePlacement(currentLevel,placementInput())}:{})};}
+ if(!retry){if(!validate())return;snapshot={requestId:uuid(),student:$('registration-name').value.trim().replace(/\s+/g,' '),teacher:$('registration-teacher').value.trim(),period:$('registration-period').value.trim(),level:currentLevel,decision,observations:{general:''},assessment:{version:1,ratings:{...ratings}},...(placementInput()?{placement:normalizePlacement(currentLevel,placementInput())}:{})};}
  if(!snapshot)return;busy=true;lockFields(true);$('retry-registration').hidden=true;$('registration-error').textContent='Registrando y generando el informe…';let confirmedRejection=false;
  try{
   const response=await pagesRegister(snapshot);
@@ -73,15 +73,15 @@ function renderReport(record,report){
  <section class="card guided-report-section"><h2>Síntesis pedagógica</h2><p>${esc(report.conclusion)}</p></section>
  ${report.generalNotes?`<section class="card guided-report-section"><h2>Observaciones extra del docente</h2><p class="manual-notes">${esc(report.generalNotes)}</p></section>`:''}
  ${placementHtml}
- ${record.decision==='pendiente'?`<section class="card guided-report-section"><h2>Confirmación del concepto de admisión (opcional)</h2><p>El análisis pedagógico ya está generado y puedes descargarlo. Si corresponde, el docente puede confirmar el resultado de admisión.</p><div class="confirm-concept">${['aprobado','compromiso','negado'].map(value=>`<button type="button" class="button subtle" data-confirm-concept="${value}">Confirmar: ${esc(DECISION_NAMES[value])}</button>`).join('')}</div><p id="concept-status" role="status"></p></section>`:''}<div class="report-endnote">Liceo Francés Jean Du Plessis · Informe de admisión</div>`;
+ <section class="report-actions"><details><summary class="button subtle">Cambiar veredicto</summary><p>Elige la decisión de admisión. El checklist, el análisis y el acompañamiento se conservan.</p><div class="confirm-concept">${['aprobado','compromiso','negado'].map(value=>`<button type="button" class="button subtle" data-confirm-concept="${value}" ${record.decision===value?'disabled':''}>${esc(DECISION_NAMES[value])}</button>`).join('')}</div><p id="concept-status" role="status"></p></details></section><div class="report-endnote">Liceo Francés Jean Du Plessis · Informe de admisión</div>`;
  $('download-result-pdf').addEventListener('click',downloadPdf);$('new-evaluation').addEventListener('click',newEvaluation);
  document.querySelectorAll('[data-confirm-concept]').forEach(button=>button.addEventListener('click',()=>confirmConcept(button.dataset.confirmConcept)));
  window.dispatchEvent(new CustomEvent('admission-preschool-ready',{detail:{record,report}}));
 }
 
 async function confirmConcept(decision){
- if(busy||!currentRecord||currentRecord.decision!=='pendiente')return;
- busy=true;const buttons=[...document.querySelectorAll('[data-confirm-concept]')];buttons.forEach(button=>button.disabled=true);$('concept-status').textContent='Confirmando el concepto seleccionado…';
+ if(busy||!currentRecord||!['aprobado','compromiso','negado'].includes(decision))return;
+ busy=true;const buttons=[...document.querySelectorAll('[data-confirm-concept]')];buttons.forEach(button=>button.disabled=true);$('concept-status').textContent='Actualizando el veredicto…';
  try{
   const response=await pagesConcept(currentRecord,decision);
   const body=await response.json();if(!response.ok)throw Error(body.error||'No fue posible confirmar el concepto.');
@@ -97,6 +97,6 @@ async function downloadPdf(){
  }catch(error){$('pdf-download-status').textContent=error.message;}finally{button.disabled=false;}
 }
 function newEvaluation(){window.dispatchEvent(new CustomEvent('admission-preschool-new'));
- currentRecord=null;snapshot=null;lockFields(false);ratings={};for(const key of Object.keys(drafts))delete drafts[key];$('registration-name').value='';$('general-observations').value='';$('placement-kind').value='';$('placement-target').value='';syncPlacementFields();$('registration-error').textContent='';$('retry-registration').hidden=true;$('generated-report').hidden=true;$('generated-report').innerHTML='';renderAssessment();$('registration-name').focus();$('guided-form').scrollIntoView({behavior:'smooth',block:'start'});
+ currentRecord=null;snapshot=null;lockFields(false);ratings={};for(const key of Object.keys(drafts))delete drafts[key];$('registration-name').value='';$('placement-kind').value='';$('placement-target').value='';syncPlacementFields();$('registration-error').textContent='';$('retry-registration').hidden=true;$('generated-report').hidden=true;$('generated-report').innerHTML='';renderAssessment();$('registration-name').focus();$('guided-form').scrollIntoView({behavior:'smooth',block:'start'});
 }
 syncPlacementFields();renderAssessment();

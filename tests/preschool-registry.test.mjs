@@ -118,7 +118,7 @@ test('automatic reports use indicators and keep admission pending for every leve
 test('automatic report cannot be saved without indicator evidence fields',async()=>{
  const result=await registerAdmission(database(),{student:'Ejemplo',level:'kinder',decision:'pendiente',requestId:randomUUID()},'teacher');assert.equal(result.status,400);
 });
-test('only the author confirms the pending concept; retries preserve the same report and indicators',async()=>{
+test('only the author changes verdicts; retries preserve the same report and indicators',async()=>{
  for(const decision of ['aprobado','compromiso','negado']){
   const db=database(),input={student:'Ejemplo',level:'kinder',decision:'pendiente',requestId:randomUUID(),assessment:{version:1,ratings:ratingsFor('kinder','apoyo')}};
   const report=(await registerAdmission(db,input,'teacher')).body.record;
@@ -126,7 +126,7 @@ test('only the author confirms the pending concept; retries preserve the same re
   assert.equal((await confirmPreschoolConcept(db,report.id,'pendiente','teacher')).status,400);
   const result=await confirmPreschoolConcept(db,report.id,decision,'teacher');assert.equal(result.status,200);assert.equal(result.body.record.id,report.id);assert.equal(result.body.record.assessment,report.assessment);assert.equal(result.body.record.decision,decision);assert.ok(!('created_by' in result.body.record));
   assert.equal((await confirmPreschoolConcept(db,report.id,decision,'teacher')).status,200);
-  assert.equal((await confirmPreschoolConcept(db,report.id,decision==='negado'?'aprobado':'negado','teacher')).status,409);
+  const changed=await confirmPreschoolConcept(db,report.id,decision==='negado'?'aprobado':'negado','teacher');assert.equal(changed.status,200);assert.equal(changed.body.record.assessment,report.assessment);assert.deepEqual(changed.body.analysis.needs,result.body.analysis.needs);
   assert.equal(db.sqlite.prepare('SELECT count(*) n FROM preschool_admissions').get().n,1);
  }
 });

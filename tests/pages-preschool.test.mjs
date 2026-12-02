@@ -15,12 +15,18 @@ test('Pages exige sesión, reutiliza al aspirante y genera el PDF sin una API de
   source=source.replace("'./cloud-client.js'",JSON.stringify(auth));
   for(const name of ['cloud-student.js','preschool-assessment.js','pages-pdf.js'])source=source.replace(JSON.stringify('./'+name).replaceAll('"',"'"),JSON.stringify(new URL('../docs/'+name,import.meta.url).href));
   const adapter=await import('data:text/javascript,'+encodeURIComponent(source));
-  const input={requestId:'00000000-0000-4000-8000-000000000007',student:'Estudiante de prueba',level:'transicion',decision:'pendiente',teacher:'Docente de prueba',period:'2026',observations:{general:''},assessment:{version:1,ratings:Object.fromEntries(ASSESSMENTS.transicion.map(row=>[row.id,'autonomo']))}};
+  const input={requestId:'00000000-0000-4000-8000-000000000007',student:'Estudiante de prueba',level:'transicion',decision:'pendiente',teacher:'Docente de prueba',period:'2026',assessment:{version:1,ratings:Object.fromEntries(ASSESSMENTS.transicion.map(row=>[row.id,'autonomo']))}};
   assert.equal((await adapter.pagesRegister(input)).status,503);assert.equal(calls.length,0);
   globalThis.__pagesTest.active=true;
   const response=await adapter.pagesRegister(input);assert.equal(response.status,200);
   const {record,analysis}=await response.json();assert.equal(record.cloud_student_id,'00000000-0000-4000-8000-000000000009');assert.equal(calls[0].id,record.cloud_student_id);assert(analysis.rows.length);
   const final=await (await adapter.pagesConcept(record,'aprobado')).json();assert.equal(final.record.decision,'aprobado');assert.equal(final.record.prior_report_id,record.id);assert.notEqual(final.record.id,record.id);
-  const pdfResponse=await adapter.pagesPdf(final.record);const pdf=await PDFDocument.load(await pdfResponse.arrayBuffer());assert(pdf.getPageCount()>0);assert.match(pdf.getTitle(),/Informe de resultado/);
+  let revised=final;
+  for(const decision of ['compromiso','negado','aprobado']){
+   const response=await adapter.pagesConcept(revised.record,decision);assert.equal(response.status,200);
+   const next=await response.json();assert.equal(next.record.decision,decision);assert.equal(next.record.assessment,record.assessment);assert.deepEqual(next.analysis.rows,analysis.rows);assert.deepEqual(next.analysis.needs,analysis.needs);revised=next;
+  }
+  assert.equal((await adapter.pagesConcept(revised.record,'inventado')).status,409);
+  const pdfResponse=await adapter.pagesPdf(revised.record);const pdf=await PDFDocument.load(await pdfResponse.arrayBuffer());assert(pdf.getPageCount()>0);assert.match(pdf.getTitle(),/Informe de resultado/);
  }finally{globalThis.document=previous.document;globalThis.location=previous.location;globalThis.__pagesTest=previous.state;}
 });
