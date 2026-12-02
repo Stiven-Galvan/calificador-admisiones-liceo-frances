@@ -8,6 +8,7 @@ const reference=r=>`PRE-${new Intl.DateTimeFormat('en',{year:'numeric',timeZone:
 const drafts={};let ratings={},currentLevel='prekinder',snapshot=null,busy=false,locked=false,currentRecord=null;
 const initialLevel=new URLSearchParams(location.search).get('nivel');if(Object.hasOwn(LEVEL_NAMES,initialLevel))currentLevel=initialLevel;
 $('preschool-level').value=currentLevel;
+$('registration-date').value=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Bogota',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 function progress(){const count=ASSESSMENTS[currentLevel].filter(item=>Object.hasOwn(SCALES,ratings[item.id])).length;$('assessment-status').textContent=`${count} de ${ASSESSMENTS[currentLevel].length} habilidades registradas`;}
 function renderAssessment(){
  $('preschool-pdf').href=`prueba-${currentLevel}.pdf`;
@@ -44,7 +45,7 @@ function validate(){
 }
 async function register(decision,retry=false){
  if(busy||(!retry&&locked))return;
- if(!retry){if(!validate())return;snapshot={requestId:uuid(),student:$('registration-name').value.trim().replace(/\s+/g,' '),teacher:$('registration-teacher').value.trim(),period:$('registration-period').value.trim(),level:currentLevel,decision,observations:{general:''},assessment:{version:1,ratings:{...ratings}},...(placementInput()?{placement:normalizePlacement(currentLevel,placementInput())}:{})};}
+ if(!retry){if(!validate())return;snapshot={requestId:uuid(),student:$('registration-name').value.trim().replace(/\s+/g,' '),teacher:$('registration-teacher').value.trim(),period:'',level:currentLevel,decision,observations:{general:''},assessment:{version:1,date:$('registration-date').value,ratings:{...ratings}},...(placementInput()?{placement:normalizePlacement(currentLevel,placementInput())}:{})};}
  if(!snapshot)return;busy=true;lockFields(true);$('retry-registration').hidden=true;$('registration-error').textContent='Registrando y generando el informe…';let confirmedRejection=false;
  try{
   const response=await pagesRegister(snapshot);
@@ -61,10 +62,12 @@ async function register(decision,retry=false){
 document.querySelectorAll('[data-decision]').forEach(button=>button.addEventListener('click',()=>register(button.dataset.decision)));
 $('retry-registration').addEventListener('click',()=>register(null,true));
 function renderReport(record,report){
+ const assessment=JSON.parse(record.assessment||'{}');
+ const presented=assessment.date?new Intl.DateTimeFormat('es-CO',{dateStyle:'medium',timeZone:'America/Bogota'}).format(new Date(assessment.date+'T12:00:00-05:00')):date(record.created_at);
  const placement=describePlacement(record.level,JSON.parse(record.placement||'{}'));
  const placementHtml=placement?`<section class="card guided-report-section"><h2>Recomendación del grado de ingreso</h2><p>${esc(placement.text)}</p>${placement.reason?`<p class="manual-notes">${esc(placement.reason)}</p>`:''}</section>`:'';
  const areas=[...new Set(report.rows.map(row=>row.area))];
- $('generated-report').innerHTML=`<div class="report-institution"><strong>Liceo Francés Jean Du Plessis</strong><span>Proceso de admisión</span></div><div class="report-hero guided-report-hero"><div><div class="eyebrow">INFORME DE RESULTADO PRUEBA DE ADMISIÓN</div><h2>${esc(record.student)}</h2><p>Grado: ${esc(report.level)} · ${esc(date(record.created_at))}</p><p>Docente: ${esc(record.teacher||'No registrado')} · Periodo: ${esc(record.period||'No registrado')}</p><p>Radicado ${esc(reference(record))}</p></div><div class="decision-result">${esc(DECISION_NAMES[record.decision])}</div></div><div class="report-actions"><button class="button primary" type="button" id="download-result-pdf">Descargar informe en PDF</button><button class="button subtle" type="button" id="new-evaluation">Valorar otro estudiante</button></div><p id="pdf-download-status" role="status"></p>
+ $('generated-report').innerHTML=`<div class="report-institution"><strong>Liceo Francés Jean Du Plessis</strong><span>Proceso de admisión</span></div><div class="report-hero guided-report-hero"><div><div class="eyebrow">INFORME DE RESULTADO PRUEBA DE ADMISIÓN</div><h2>${esc(record.student)}</h2><p>Grado: ${esc(report.level)} · ${esc(presented)}</p><p>Docente: ${esc(record.teacher||'No registrado')}${record.period?' · Periodo: '+esc(record.period):''}</p><p>Radicado ${esc(reference(record))}</p></div><div class="decision-result">${esc(DECISION_NAMES[record.decision])}</div></div><div class="report-actions"><button class="button primary" type="button" id="download-result-pdf">Descargar informe en PDF</button><button class="button subtle" type="button" id="new-evaluation">Valorar otro estudiante</button></div><p id="pdf-download-status" role="status"></p>
  <section class="card guided-report-section"><h2>Análisis automático de los indicadores</h2><p>${esc(report.overview)}</p><p>Autónomo: ${report.counts.autonomo} · Con apoyo: ${report.counts.apoyo} · En proceso: ${report.counts.proceso} · No observado: ${report.counts.no_observado}.</p><p>No observado indica que falta evidencia; no se interpreta como dificultad.</p></section>
  ${areas.map(area=>`<section class="card guided-report-section"><h2>${esc(area)}</h2><p>${esc(report.areas.find(item=>item.name===area)?.narrative||'')}</p><div class="table-wrap"><table><thead><tr><th>Indicador observado</th><th>Desempeño registrado</th></tr></thead><tbody>${report.rows.filter(row=>row.area===area).map(row=>`<tr><td>${esc(row.label)}<small>Actividad ${row.activity}</small></td><td>${esc(row.ratingLabel)}</td></tr>`).join('')}</tbody></table></div></section>`).join('')}
  <section class="card guided-report-section"><h2>Ejercicios de mejora y refuerzo según los resultados</h2>

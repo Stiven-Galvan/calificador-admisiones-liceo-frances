@@ -32880,16 +32880,14 @@ async function cj(e) {
 	m();
 	let x = "INFORME DE RESULTADO PRUEBA DE ADMISIÓN";
 	f(x, (612 - i.widthOfTextAtSize(x, 12)) / 2, u, 12, !0, o), u -= 25, _("Estudiante: " + e.student, 11, !0);
-	let S = new Intl.DateTimeFormat("es-CO", {
+	let S = JSON.parse(e.observations || "{}"), C = JSON.parse(e.assessment || "{}"), w = new Intl.DateTimeFormat("es-CO", {
 		day: "2-digit",
 		month: "2-digit",
 		year: "numeric",
 		timeZone: "America/Bogota"
-	}).format(new Date(e.created_at));
-	_("Grado: " + aj[e.level] + "    |    Fecha: " + S + "    |    Periodo: " + (e.period || "No registrado")), e.teacher && _("Docente: " + e.teacher), _((e.decision === "pendiente" ? "Admisión: " : "Concepto final: ") + oj[e.decision], 10, !0), y(), u -= 8;
-	let C = JSON.parse(e.observations || "{}"), w = JSON.parse(e.assessment || "{}");
-	if (w.version === 1) {
-		let t = g(e.level, w.ratings, C.general || "", e.decision);
+	}).format(new Date(C.date ? C.date + "T12:00:00-05:00" : e.created_at));
+	if (_("Grado: " + aj[e.level] + "    |    Fecha: " + w + (e.period ? "    |    Periodo: " + e.period : "")), e.teacher && _("Docente: " + e.teacher), _((e.decision === "pendiente" ? "Admisión: " : "Concepto final: ") + oj[e.decision], 10, !0), y(), u -= 8, C.version === 1) {
+		let t = g(e.level, C.ratings, S.general || "", e.decision);
 		_(`Autónomo: ${t.counts.autonomo}  |  Con apoyo: ${t.counts.apoyo}  |  En proceso: ${t.counts.proceso}  |  No observado: ${t.counts.no_observado}`, 9), _(t.overview, 10);
 		let n = [...new Set(t.rows.map((e) => e.area))];
 		for (let e of n) {
@@ -32942,7 +32940,7 @@ async function cj(e) {
 		["recommendations", "Recomendaciones pedagógicas"],
 		["concept", "Observaciones del concepto final"],
 		["general", "Observaciones extra del docente"]
-	]) C[e]?.trim() && (v(t), _(C[e].trim()));
+	]) S[e]?.trim() && (v(t), _(S[e].trim()));
 	let T = b(e.level, JSON.parse(e.placement || "{}"));
 	T && (v("Recomendación del grado de ingreso"), _(T.text), T.reason && _(T.reason));
 	let E = t.getPages();

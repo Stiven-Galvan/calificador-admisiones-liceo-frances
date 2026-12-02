@@ -140,3 +140,9 @@ test('reinforcement exercises match only supported or developing indicators and 
   for(const rating of ['autonomo','no_observado'])assert.equal(buildAssessmentReport(level,ratingsFor(level,rating),'','pendiente').needs.length,0);
  }
 });
+
+test('la fecha de presentación se conserva al cambiar el veredicto',async()=>{
+ const db=database(),input={student:'Estudiante de prueba',level:'kinder',decision:'pendiente',requestId:randomUUID(),assessment:{version:1,date:'2026-11-24',ratings:ratingsFor('kinder','apoyo')}};
+ const result=await registerAdmission(db,input,'teacher');assert.equal(result.status,200);assert.equal(JSON.parse(result.body.record.assessment).date,input.assessment.date);
+ const changed=await confirmPreschoolConcept(db,result.body.record.id,'compromiso','teacher');assert.equal(JSON.parse(changed.body.record.assessment).date,input.assessment.date);
+});

@@ -22,7 +22,9 @@ export async function registerAdmission(db: any, input: any, userId: string) {
  if(input.assessment!==undefined){
   if(input.assessment?.version!==1||!validateRatings(level,input.assessment?.ratings))return {status:400,body:{error:'Completa una opción por habilidad del grado seleccionado. Usa No observado cuando corresponda.'}};
   const ratings=Object.fromEntries(ASSESSMENTS[level as keyof typeof ASSESSMENTS].map((item:{id:string})=>[item.id,input.assessment.ratings[item.id]]));
-  assessment=JSON.stringify({version:1,ratings});
+  const date=input.assessment.date;
+  if(date!==undefined&&(typeof date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Number.isFinite(Date.parse(date+'T12:00:00Z'))))return {status:400,body:{error:'Revisa la fecha de presentación.'}};
+  assessment=JSON.stringify({version:1,ratings,...(date?{date}:{})});
  }
  let placement='{}';
  if(input.placement!==undefined){try{const value=normalizePlacement(level,input.placement);if(!value)throw new Error('Selecciona una recomendación de grado válida.');placement=JSON.stringify(value);}catch(error){return {status:400,body:{error:error instanceof Error?error.message:'Revisa la recomendación del grado de ingreso.'}};}}

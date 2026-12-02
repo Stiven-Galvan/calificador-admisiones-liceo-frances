@@ -48,11 +48,11 @@ export async function createPreschoolResultPdf(record:PreschoolRecord){
  newPage();
  const title='INFORME DE RESULTADO PRUEBA DE ADMISIÓN';draw(title,(612-bold.widthOfTextAtSize(title,12))/2,y,12,true,green);y-=25;
  paragraph('Estudiante: '+record.student,11,true);
- const date=new Intl.DateTimeFormat('es-CO',{day:'2-digit',month:'2-digit',year:'numeric',timeZone:'America/Bogota'}).format(new Date(record.created_at));
- paragraph('Grado: '+levels[record.level]+'    |    Fecha: '+date+'    |    Periodo: '+(record.period||'No registrado'));
+ const observations=JSON.parse(record.observations||'{}'),assessment=JSON.parse(record.assessment||'{}');
+ const date=new Intl.DateTimeFormat('es-CO',{day:'2-digit',month:'2-digit',year:'numeric',timeZone:'America/Bogota'}).format(new Date(assessment.date?assessment.date+'T12:00:00-05:00':record.created_at));
+ paragraph('Grado: '+levels[record.level]+'    |    Fecha: '+date+(record.period?'    |    Periodo: '+record.period:''));
  if(record.teacher)paragraph('Docente: '+record.teacher);
  paragraph((record.decision==='pendiente'?'Admisión: ':'Concepto final: ')+decisions[record.decision],10,true);rule();y-=8;
- const observations=JSON.parse(record.observations||'{}'),assessment=JSON.parse(record.assessment||'{}');
  if(assessment.version===1){
   const report=buildAssessmentReport(record.level,assessment.ratings,observations.general||'',record.decision);
   paragraph(`Autónomo: ${report.counts.autonomo}  |  Con apoyo: ${report.counts.apoyo}  |  En proceso: ${report.counts.proceso}  |  No observado: ${report.counts.no_observado}`,9);

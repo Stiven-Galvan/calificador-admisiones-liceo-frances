@@ -1,19 +1,15 @@
-import {requireStaff,saveStudent} from './cloud-client.js';
-import {validateCloudStudent} from './cloud-student.js';
+import {requireStaff} from './cloud-client.js';
 import {buildAssessmentReport,validateRatings,normalizePlacement} from './preschool-assessment.js';
-const $=id=>document.getElementById(id);
 const result=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json'}});
 const grades={prekinder:'Prekínder',kinder:'Kínder',transicion:'Transición'};
 export async function pagesRegister(input){
  try{
   await requireStaff();
   if(!grades[input.level]||!['pendiente','aprobado','compromiso','negado'].includes(input.decision)||!validateRatings(input.level,input.assessment?.ratings))return result({error:'Completa los indicadores de la valoración.'},400);
-  const checked=validateCloudStudent({student:input.student,age:Number($('cloud-age').value),grade:grades[input.level],guardian:$('cloud-guardian').value,phone:$('cloud-phone').value,previous_school:$('cloud-school').value});
-  if(checked.error)return result({error:checked.error},400);
+  if(!String(input.student||'').trim()||String(input.student).length>150)return result({error:'Escribe el nombre del estudiante.'},400);
+  if(input.assessment.date!==undefined&&(!/^\d{4}-\d{2}-\d{2}$/.test(input.assessment.date)||!Number.isFinite(Date.parse(input.assessment.date+'T12:00:00Z'))))return result({error:'Revisa la fecha de presentación.'},400);
   const placement=normalizePlacement(input.level,input.placement);
-  const selected=new URLSearchParams(location.search).get('student');
-  const row=await saveStudent(checked.value,selected&&/^[0-9a-f-]{36}$/i.test(selected)?selected:null,input.requestId);
-  const record={id:input.requestId,cloud_student_id:row.id,student:input.student,level:input.level,decision:input.decision,teacher:input.teacher,period:input.period,created_at:new Date().toISOString(),assessment:JSON.stringify(input.assessment),observations:JSON.stringify(input.observations||{}),placement:JSON.stringify(placement||{})};
+  const record={id:input.requestId,student:input.student,level:input.level,decision:input.decision,teacher:input.teacher,period:input.period,created_at:new Date().toISOString(),assessment:JSON.stringify(input.assessment),observations:JSON.stringify(input.observations||{}),placement:JSON.stringify(placement||{})};
   return result({record,analysis:buildAssessmentReport(input.level,input.assessment.ratings,input.observations?.general||'',input.decision)});
  }catch(error){return result({error:error.message||'No se pudo guardar el registro. Reintenta con conexión a internet.'},503);}
 }
