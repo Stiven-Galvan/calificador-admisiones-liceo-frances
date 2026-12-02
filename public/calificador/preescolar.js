@@ -7,7 +7,8 @@ const reference=r=>`PRE-${new Intl.DateTimeFormat('en',{year:'numeric',timeZone:
 const drafts={};let ratings={},currentLevel='prekinder',snapshot=null,busy=false,locked=false,currentRecord=null;
 const initialLevel=new URLSearchParams(location.search).get('nivel');if(Object.hasOwn(LEVEL_NAMES,initialLevel))currentLevel=initialLevel;
 $('preschool-level').value=currentLevel;
-$('registration-date').value=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Bogota',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+const dateParts=Object.fromEntries(new Intl.DateTimeFormat('en',{timeZone:'America/Bogota',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()).map(part=>[part.type,part.value]));
+$('registration-date').value=`${dateParts.year}-${dateParts.month}-${dateParts.day}`;
 function progress(){const count=ASSESSMENTS[currentLevel].filter(item=>Object.hasOwn(SCALES,ratings[item.id])).length;$('assessment-status').textContent=`${count} de ${ASSESSMENTS[currentLevel].length} habilidades registradas`;}
 function renderAssessment(){
  $('preschool-pdf').href=`prueba-${currentLevel}.pdf`;

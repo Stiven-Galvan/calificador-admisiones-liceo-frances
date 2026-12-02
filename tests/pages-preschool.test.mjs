@@ -13,7 +13,7 @@ test('Pages genera sin datos familiares, conserva la fecha y no modifica Registr
   let source=await readFile(new URL('../docs/pages-preschool.js',import.meta.url),'utf8');
   const auth='data:text/javascript,'+encodeURIComponent('export async function requireStaff(){if(!globalThis.__pagesTest.active)throw Error("Inicia sesión");} export async function saveStudent(value,id,request){globalThis.__pagesTest.calls.push({value,id,request});return {id:id||request};}');
   source=source.replace("'./cloud-client.js'",JSON.stringify(auth));
-  for(const name of ['cloud-student.js','preschool-assessment.js','pages-pdf.js'])source=source.replace(JSON.stringify('./'+name).replaceAll('"',"'"),JSON.stringify(new URL('../docs/'+name,import.meta.url).href));
+  for(const name of ['cloud-student.js','preschool-assessment.js','pages-pdf.js'])source=source.replace(JSON.stringify('./'+name+(name==='pages-pdf.js'?'?v=20261202-1708':'')).replaceAll('"',"'"),JSON.stringify(new URL('../docs/'+name,import.meta.url).href));
   const adapter=await import('data:text/javascript,'+encodeURIComponent(source));
   const input={requestId:'00000000-0000-4000-8000-000000000007',student:'Estudiante de prueba',level:'transicion',decision:'pendiente',teacher:'Docente de prueba',period:'2026',assessment:{version:1,date:'2026-11-24',ratings:Object.fromEntries(ASSESSMENTS.transicion.map(row=>[row.id,'autonomo']))}};
   assert.equal((await adapter.pagesRegister(input)).status,503);assert.equal(calls.length,0);

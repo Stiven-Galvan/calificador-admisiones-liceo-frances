@@ -7,7 +7,7 @@ await mkdir(out,{recursive:true});
 await cp(path.join(root,'public/calificador'),out,{recursive:true});
 await cp(path.join(root,'scripts/pages-preschool.js'),path.join(out,'pages-preschool.js'));
 let preschool=await readFile(path.join(out,'preescolar.js'),'utf8');
-preschool="import {pagesRegister,pagesConcept,pagesPdf} from './pages-preschool.js';\n"+preschool;
+preschool="import {pagesRegister,pagesConcept,pagesPdf} from './pages-preschool.js?v=20261202-1708';\n"+preschool;
 preschool=preschool.replace("fetch('/api/preescolar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(snapshot)})",'pagesRegister(snapshot)');
 preschool=preschool.replace("fetch(`/api/preescolar/${currentRecord.id}/concepto`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({decision})})",'pagesConcept(currentRecord,decision)');
 preschool=preschool.replace("fetch(`/api/preescolar/${currentRecord.id}/pdf`,{cache:'no-store'})",'pagesPdf(currentRecord)');

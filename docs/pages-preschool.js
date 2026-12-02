@@ -24,7 +24,7 @@ export async function pagesConcept(previous,decision){
 }
 export async function pagesPdf(record){
  await requireStaff();
- const {createPreschoolResultPdf}=await import('./pages-pdf.js');
+ const {createPreschoolResultPdf}=await import('./pages-pdf.js?v=20261202-1708');
  const bytes=await createPreschoolResultPdf(record);
  return new Response(bytes,{headers:{'Content-Type':'application/pdf'}});
 }
